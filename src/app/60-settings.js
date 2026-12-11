@@ -1,6 +1,8 @@
 // ---------- Themes ----------
 const STYLES = [
   { id: 'pop', name: 'Pop', note: 'Bold outlines, chunky type' },
+  { id: 'slip', name: 'Slip', note: 'Paying-in slip, biro and stamps' },
+  { id: 'market', name: 'Market', note: 'Chalkboard and price stickers' },
   { id: 'fiver', name: 'Fresh', note: 'Clean and green' },
   { id: 'receipt', name: 'Receipt', note: 'Monospace on till-roll paper' },
   { id: 'calm', name: 'Calm', note: 'Quiet, like phone settings' },

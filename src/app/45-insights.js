@@ -200,7 +200,7 @@ function renderInsights() {
     `<button type="button" class="pill" role="tab" data-who-tab="${esc(w)}" aria-pressed="${who === w}" aria-selected="${who === w}">${w === 'all' ? 'Everyone' : `<span class="sw ${whoClass(w)}" style="margin-right:6px"></span>${esc(whoLabel(w))}`}</button>`).join('')}</div>` : '';
 
   let hero = `<div class="card hero"><span class="eyebrow">${who === 'all' ? (pair ? 'Household' : esc(S.people[0])) : esc(whoLabel(who))} · spent</span>
-    <div class="big">${esc(money(tot).split('.')[0])}<small>.${esc(money(tot).split('.')[1])}</small></div>
+    <div class="big">${esc(money(tot).split('.')[0])}<small><i class="dp"></i>${esc(money(tot).split('.')[1])}</small></div>
     <div class="sub">${deltaText(tot, total(prevList), cmpLabel)}</div>`;
   if (pair && who !== 'all' && who !== 'shared') hero += `<div class="sub">${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending · with half of joint costs, <b>${money(tot + Math.round(joint / 2))}</b> all in</div>`;
   else if (pair && who === 'shared') hero += `<div class="sub">Split evenly, <b>${money(Math.round(tot / 2))}</b> each · ${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending</div>`;

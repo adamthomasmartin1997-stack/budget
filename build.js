@@ -8,7 +8,7 @@ const app = "(function () {\n'use strict';\n" + fs.readdirSync(appDir).filter((f
   .map((f) => `// ---- ${f} ----\n` + fs.readFileSync(path.join(appDir, f), 'utf8')).join('\n') + '})();\n';
 const version = 'tally-' + Date.now().toString(36);
 const fonts = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n' +
-  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Manrope:wght@400;500;600;700;800&display=swap">';
+  '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Manrope:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Martian+Mono:wdth,wght@87.5,400;87.5,500;87.5,600&family=Anybody:wdth,wght@100,500;100,700;125,800;125,900&family=Familjen+Grotesk:wght@400;500;600;700&display=swap">';
 const scripts = (pwa) => `<script>${pwa ? 'window.TALLY_PWA=true;' : ''}</script>\n<script>\n${parser}\n</script>\n<script>\n${statement}\n</script>\n<script>\n${app}\n</script>`;
 
 const pwa = `<!doctype html>

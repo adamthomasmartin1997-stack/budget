@@ -59,7 +59,7 @@ function monthCard(ym, opts) {
   const net = s.in - s.out - s.save;
   return `<div class="card month">
     <div class="month-top"><span class="eyebrow">${esc(monthName(ym))} spending</span><span class="muted" style="font-size:13px">${isCur ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : esc(monthName(ym, true))}</span></div>
-    <div class="big">${esc(pounds)}<small>.${esc(pence)}</small></div>
+    <div class="big">${esc(pounds)}<small><i class="dp"></i>${esc(pence)}</small></div>
     ${!budget && isCur ? '<a class="link setbud" href="#budget">Set a monthly budget →</a>' : ''}
     ${budget ? `<div class="bar ${state}" role="img" aria-label="${Math.round(pct)}% of monthly budget used"><i style="width:${pct.toFixed(1)}%"></i>${isCur ? `<span class="pace" style="left:${pace.toFixed(1)}%"></span>` : ''}</div>
     <div class="month-row"><span>${left >= 0 ? `<b>${moneyR(left)}</b> left of ${moneyR(budget)}` : `<b class="neg">${moneyR(-left)}</b> over ${moneyR(budget)}`}${partial ? ` <a class="muted budnote" href="#budget">in budgeted categories</a>` : ' budget'}</span>

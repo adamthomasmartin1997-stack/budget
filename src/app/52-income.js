@@ -33,7 +33,7 @@ function renderIncome() {
 
   el.innerHTML = `<div class="stack">${monthNav()}
     <div class="card hero"><span class="eyebrow">Money in · ${esc(monthName(ym))}</span>
-      <div class="big pos">${esc(money(got).split('.')[0])}<small>.${esc(money(got).split('.')[1])}</small></div>
+      <div class="big pos">${esc(money(got).split('.')[0])}<small><i class="dp"></i>${esc(money(got).split('.')[1])}</small></div>
       ${prevSame ? `<div class="sub">${Math.abs(got - prevSame) < 100 ? 'About the same as' : `<b>${moneyR(Math.abs(got - prevSame))}</b> ${got > prevSame ? 'more' : 'less'} than`} by ${esc(isCur ? `this point in ${monthName(pm)}` : `the end of ${monthName(pm)}`)}</div>` : ''}
       ${expected.length ? `<div class="sub">Still to come: ${expected.some((f) => usualAmount(f)) ? `about <b>${moneyR(expected.reduce((a, f) => a + usualAmount(f), 0))}</b> from ` : ''}${expected.map((f) => `${esc(f.desc)}${isPair() && f.who && f.who !== 'shared' ? ` (${esc(f.who)})` : ''} on ${esc(shortDate(paydayOf(f, ym)))}`).join(', ')}</div>` : ''}
       ${isPair() && got ? `<div class="legend">${S.people.concat('shared').map((w) => `<span><i class="sw ${whoClass(w)}"></i>${esc(whoLabel(w))} <b>${moneyR(total(list.filter((x) => whoOf(x) === w)))}</b></span>`).join('')}</div>` : ''}

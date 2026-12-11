@@ -2,7 +2,7 @@
 <script>try{var t=JSON.parse(localStorage.getItem('tally.v1')||'null');document.documentElement.setAttribute('data-style',(t&&t.theme&&t.theme.chosen&&t.theme.style)||'pop')}catch(e){document.documentElement.setAttribute('data-style','pop')}</script>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Manrope:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&family=Manrope:wght@400;500;600;700;800&family=Schibsted+Grotesk:wght@400;500;700;800;900&family=Martian+Mono:wdth,wght@87.5,400;87.5,500;87.5,600&family=Anybody:wdth,wght@100,500;100,700;125,800;125,900&family=Familjen+Grotesk:wght@400;500;600;700&display=swap">
 <style>
 /* Layout: single phone-width column; quick-add owns the top of Home, tabs pinned bottom, sheets slide up.
    Styles: each [data-style] sets colour, type, shape and depth tokens. Selectors work on <html> and on preview tiles. */
@@ -624,6 +624,112 @@ button { cursor: pointer; }
 .payrow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px 8px; align-items: center; }
 .payname { grid-column: 1 / -1; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .payrow .input { padding: 0 10px; min-width: 0; }
+
+/* ======================================================================
+   Slip: a British bank paying-in slip. Blue-black biro on pale green-grey
+   paper, perforated rules, rubber stamps, tick boxes, £41·12 amounts.
+   ====================================================================== */
+.dp::before { content: "."; }
+[data-style="slip"] {
+  --bg: #e9eee6; --surface: #fbfcf8; --surface-2: #e1e7dd; --ink: #1b2440; --ink-2: #57617a; --line: #b9c4b2;
+  --accent: #1b2440; --accent-ink: #fbfcf8; --accent-soft: #fff1a1; --in: #1d6b45; --warn: #9a5b00; --over: #c8102e;
+  --p1: #2f62d9; --p2: #d63f96; --pj: #6b8e00; --save: #6a3db0; --save-2: #a37be6; --stamp: #c8102e; --mark: #fff1a1;
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; --f-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-num: "Martian Mono", ui-monospace, Menlo, monospace; --f-input: "Schibsted Grotesk", Arial, sans-serif; --fs: 15px;
+  --big-w: 800; --big-ls: -.04em; --label-case: none;
+  --r: 6px; --r-lg: 8px; --r-ctl: 6px; --r-sm: 5px; --r-xs: 4px; --r-pill: 6px; --r-sheet: 12px; --dot-r: 2px;
+  --shadow: none; --seg-shadow: none; --card-bg: var(--surface); --card-border: 1.5px solid var(--ink); --input-bg: var(--surface);
+  --ctl-border: 1.5px solid var(--ink); --ctl-border-strong: 1.5px solid var(--ink); --div-border: 1.5px dashed var(--line);
+  --btn-border: 1.5px solid var(--ink); --btn-edge: var(--ink); --btn-shadow: none; --fab-shadow: 0 3px 0 var(--ink);
+  --tabs-bg: var(--surface); --tabs-border: 3px double var(--ink); --tabs-blur: none;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"])[data-style="slip"], :root:not([data-theme="light"]) [data-style="slip"] {
+    --bg: #141923; --surface: #1c2330; --surface-2: #252e3e; --ink: #e6ebf5; --ink-2: #9ca7bc; --line: #3a465c;
+    --accent: #e6ebf5; --accent-ink: #141923; --accent-soft: #4a4420; --in: #6fd08a; --warn: #f0b04f; --over: #ff6f6f;
+    --p1: #5b8cf0; --p2: #d9599f; --pj: #7d9b1e; --save: #b597f2; --stamp: #ff6f6f; --mark: #4a4420; --shadow: none; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"][data-style="slip"], :root[data-theme="dark"] [data-style="slip"] {
+  --bg: #141923; --surface: #1c2330; --surface-2: #252e3e; --ink: #e6ebf5; --ink-2: #9ca7bc; --line: #3a465c;
+  --accent: #e6ebf5; --accent-ink: #141923; --accent-soft: #4a4420; --in: #6fd08a; --warn: #f0b04f; --over: #ff6f6f;
+  --p1: #5b8cf0; --p2: #d9599f; --pj: #7d9b1e; --save: #b597f2; --stamp: #ff6f6f; --mark: #4a4420; --shadow: none; color-scheme: dark;
+}
+[data-style="slip"] .dp::before { content: "·"; }
+[data-style="slip"] .eyebrow { text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .07em; font-size: 15px; font-weight: 700; }
+[data-style="slip"] .sec-h h2 { font-weight: 800; font-size: 18px; letter-spacing: -.02em; }
+[data-style="slip"] .brand { font-weight: 900; letter-spacing: -.03em; }
+[data-style="slip"] .big small { font-family: var(--f-display); }
+[data-style="slip"] .tx-amt, [data-style="slip"] .catval b, [data-style="slip"] .seg.amt, [data-style="slip"] .qbtn small { font-family: var(--f-num); font-stretch: 87.5%; font-weight: 500; letter-spacing: -.02em; }
+/* the box is a form field: write on the line */
+[data-style="slip"] .qa-input { border-width: 0 0 2px; border-radius: 0; background: transparent; padding-left: 2px; }
+[data-style="slip"] .qa-input:focus { background: var(--mark); }
+[data-style="slip"] .qa { border-style: solid; }
+/* rubber stamps for states */
+[data-style="slip"] .status, [data-style="slip"] .imp-flag, [data-style="slip"] .tag {
+  display: inline-block; border: 1.5px solid currentColor; border-radius: 3px; padding: 0 5px; font-weight: 800; font-size: 10.5px;
+  letter-spacing: .09em; text-transform: uppercase; transform: rotate(-2.5deg); background: transparent; line-height: 1.6; }
+[data-style="slip"] .status.paid, [data-style="slip"] .imp-flag { color: var(--stamp); }
+[data-style="slip"] .status.due { color: var(--warn); }
+[data-style="slip"] .tag { color: var(--ink-2); }
+/* tick boxes for whose it is */
+[data-style="slip"] .who-b { border-radius: 4px; justify-content: flex-start; padding-left: 12px; }
+[data-style="slip"] .who-b::before { width: 16px; height: 16px; border-radius: 3px; background: transparent; border: 1.5px solid var(--who-c); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; }
+[data-style="slip"] .who-b[aria-checked="true"] { background: var(--surface); box-shadow: none; border-color: var(--ink); }
+[data-style="slip"] .who-b[aria-checked="true"]::before { content: "✓"; background: var(--who-c); width: 16px; height: 16px; }
+/* highlighter for things that need you */
+[data-style="slip"] .notice, [data-style="slip"] .recap.fresh { background: var(--mark); border: 1.5px solid var(--ink); }
+[data-style="slip"] .bar { border-radius: 2px; height: 8px; background: repeating-linear-gradient(90deg, var(--surface-2) 0 6px, transparent 6px 8px); }
+[data-style="slip"] .bar > i { border-radius: 2px; }
+[data-style="slip"] .pill { border-radius: 4px; }
+[data-style="slip"] .pill[aria-pressed="true"] { background: var(--ink); color: var(--surface); }
+[data-style="slip"] .card.month, [data-style="slip"] .qa { position: relative; }
+[data-style="slip"] .fab { border-radius: 50%; }
+[data-style="slip"] .ptile { border-radius: 4px; }
+
+/* ======================================================================
+   Market: a market-stall chalkboard. Chalk on green, yellow price stickers,
+   wide price-tag numbers. Always dark, on purpose.
+   ====================================================================== */
+[data-style="market"][data-style][data-style] {
+  --bg: #1d2b24; --surface: #24352d; --surface-2: #2e4138; --ink: #f2efe4; --ink-2: #b8c2b3; --line: #43574c;
+  --accent: #ffd60a; --accent-ink: #1b1b14; --accent-soft: #48431f; --in: #8be08f; --warn: #ffb35c; --over: #ff7b6e;
+  --p1: #5b8cf0; --p2: #d9599f; --pj: #7d9b1e; --save: #c8a6ff; --save-2: #9b7ae0; --cat-l: 66%; --cat-s: 55%;
+  --f-display: "Anybody", "Arial Black", sans-serif; --f-body: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-num: "Anybody", "Arial Black", sans-serif; --f-input: "Familjen Grotesk", Arial, sans-serif; --fs: 15px;
+  --big-w: 900; --big-ls: -.01em; --label-case: uppercase;
+  --r: 4px; --r-lg: 6px; --r-ctl: 4px; --r-sm: 4px; --r-xs: 3px; --r-pill: 4px; --r-sheet: 10px; --dot-r: 50%;
+  --shadow: none; --seg-shadow: none; --card-bg: var(--surface); --card-border: 2px solid color-mix(in srgb, var(--ink) 55%, transparent); --input-bg: var(--bg);
+  --ctl-border: 1.5px solid color-mix(in srgb, var(--ink) 45%, transparent); --ctl-border-strong: 2px solid color-mix(in srgb, var(--ink) 70%, transparent);
+  --div-border: 1.5px dashed color-mix(in srgb, var(--ink) 25%, transparent);
+  --btn-border: 0 solid transparent; --btn-edge: transparent; --btn-shadow: none; --fab-shadow: 0 6px 18px rgb(0 0 0 / .35);
+  --tabs-bg: #17231d; --tabs-border: 2px solid color-mix(in srgb, var(--ink) 35%, transparent); --tabs-blur: none;
+  color-scheme: dark;
+}
+[data-style="market"] body, :root[data-style="market"] body { background-image: radial-gradient(rgb(255 255 255 / .035) 1px, transparent 1.2px); background-size: 4px 4px; }
+[data-style="market"] .sec-h h2, [data-style="market"] .brand, [data-style="market"] .monthnav h2, [data-style="market"] .recap-h h2 { text-transform: uppercase; font-stretch: 125%; font-weight: 800; letter-spacing: .01em; }
+[data-style="market"] .sec-h h2 { font-size: 15px; }
+/* the month total is a price sticker */
+[data-style="market"] .card.month .big, [data-style="market"] .card.hero .big { display: inline-block; justify-self: start; background: var(--accent); color: var(--accent-ink); padding: 6px 12px 4px; border-radius: 3px; transform: rotate(-2deg); font-stretch: 125%; box-shadow: 3px 4px 0 rgb(0 0 0 / .3); }
+[data-style="market"] .card.month .big small, [data-style="market"] .card.hero .big small { color: var(--accent-ink); opacity: .7; }
+[data-style="market"] .big.pos { -webkit-text-fill-color: var(--accent-ink); }
+[data-style="market"] .tx-amt, [data-style="market"] .catval b { font-stretch: 100%; font-weight: 700; }
+[data-style="market"] .btn.primary, [data-style="market"] .qa-go { transform: rotate(-1deg); }
+[data-style="market"] .qa-go:active, [data-style="market"] .btn.primary:active { transform: rotate(0) scale(.97); }
+[data-style="market"] .pill[aria-pressed="true"], [data-style="market"] .who-b[aria-checked="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); box-shadow: none; }
+[data-style="market"] .who-b[aria-checked="true"]::before { background: var(--accent-ink); }
+[data-style="market"] .notice, [data-style="market"] .recap.fresh { background: var(--accent-soft); border: 2px dashed var(--accent); }
+[data-style="market"] .status.paid { color: var(--in); } [data-style="market"] .status.due { color: var(--accent); }
+[data-style="market"] .tag { background: transparent; border: 1px solid var(--ink-2); }
+[data-style="market"] .ptile { background: var(--bg); border-top-width: 3px; }
+[data-style="market"] .fab { border-radius: 50%; transform: rotate(-4deg); }
+[data-style="slip"] .big, [data-style="slip"] .ptile b, [data-style="slip"] .sp-big { font-family: var(--f-display); font-stretch: 100%; }
+[data-style="market"] .big { white-space: nowrap; font-size: 34px; }
+[data-style="market"] .big small { font-size: 18px; }
+[data-style="market"] .recap-h h2 { font-size: 14px; font-stretch: 112%; }
+[data-style="market"] .ptile b { font-size: 19px; font-stretch: 100%; }
+[data-style="slip"] .big, [data-style="slip"] .ptile b, [data-style="slip"] .month-row b, [data-style="slip"] .lines b, [data-style="slip"] .sub b,
+[data-style="slip"] .legend b, [data-style="slip"] .hero .sub, [data-style="slip"] .month-row, [data-style="slip"] .sp-big { font-variant-numeric: proportional-nums; }
 
 </style>
 <div class="app" id="app">
@@ -1950,7 +2056,7 @@ function monthCard(ym, opts) {
   const net = s.in - s.out - s.save;
   return `<div class="card month">
     <div class="month-top"><span class="eyebrow">${esc(monthName(ym))} spending</span><span class="muted" style="font-size:13px">${isCur ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : esc(monthName(ym, true))}</span></div>
-    <div class="big">${esc(pounds)}<small>.${esc(pence)}</small></div>
+    <div class="big">${esc(pounds)}<small><i class="dp"></i>${esc(pence)}</small></div>
     ${!budget && isCur ? '<a class="link setbud" href="#budget">Set a monthly budget →</a>' : ''}
     ${budget ? `<div class="bar ${state}" role="img" aria-label="${Math.round(pct)}% of monthly budget used"><i style="width:${pct.toFixed(1)}%"></i>${isCur ? `<span class="pace" style="left:${pace.toFixed(1)}%"></span>` : ''}</div>
     <div class="month-row"><span>${left >= 0 ? `<b>${moneyR(left)}</b> left of ${moneyR(budget)}` : `<b class="neg">${moneyR(-left)}</b> over ${moneyR(budget)}`}${partial ? ` <a class="muted budnote" href="#budget">in budgeted categories</a>` : ' budget'}</span>
@@ -2340,7 +2446,7 @@ function renderInsights() {
     `<button type="button" class="pill" role="tab" data-who-tab="${esc(w)}" aria-pressed="${who === w}" aria-selected="${who === w}">${w === 'all' ? 'Everyone' : `<span class="sw ${whoClass(w)}" style="margin-right:6px"></span>${esc(whoLabel(w))}`}</button>`).join('')}</div>` : '';
 
   let hero = `<div class="card hero"><span class="eyebrow">${who === 'all' ? (pair ? 'Household' : esc(S.people[0])) : esc(whoLabel(who))} · spent</span>
-    <div class="big">${esc(money(tot).split('.')[0])}<small>.${esc(money(tot).split('.')[1])}</small></div>
+    <div class="big">${esc(money(tot).split('.')[0])}<small><i class="dp"></i>${esc(money(tot).split('.')[1])}</small></div>
     <div class="sub">${deltaText(tot, total(prevList), cmpLabel)}</div>`;
   if (pair && who !== 'all' && who !== 'shared') hero += `<div class="sub">${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending · with half of joint costs, <b>${money(tot + Math.round(joint / 2))}</b> all in</div>`;
   else if (pair && who === 'shared') hero += `<div class="sub">Split evenly, <b>${money(Math.round(tot / 2))}</b> each · ${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending</div>`;
@@ -2584,7 +2690,7 @@ function renderIncome() {
 
   el.innerHTML = `<div class="stack">${monthNav()}
     <div class="card hero"><span class="eyebrow">Money in · ${esc(monthName(ym))}</span>
-      <div class="big pos">${esc(money(got).split('.')[0])}<small>.${esc(money(got).split('.')[1])}</small></div>
+      <div class="big pos">${esc(money(got).split('.')[0])}<small><i class="dp"></i>${esc(money(got).split('.')[1])}</small></div>
       ${prevSame ? `<div class="sub">${Math.abs(got - prevSame) < 100 ? 'About the same as' : `<b>${moneyR(Math.abs(got - prevSame))}</b> ${got > prevSame ? 'more' : 'less'} than`} by ${esc(isCur ? `this point in ${monthName(pm)}` : `the end of ${monthName(pm)}`)}</div>` : ''}
       ${expected.length ? `<div class="sub">Still to come: ${expected.some((f) => usualAmount(f)) ? `about <b>${moneyR(expected.reduce((a, f) => a + usualAmount(f), 0))}</b> from ` : ''}${expected.map((f) => `${esc(f.desc)}${isPair() && f.who && f.who !== 'shared' ? ` (${esc(f.who)})` : ''} on ${esc(shortDate(paydayOf(f, ym)))}`).join(', ')}</div>` : ''}
       ${isPair() && got ? `<div class="legend">${S.people.concat('shared').map((w) => `<span><i class="sw ${whoClass(w)}"></i>${esc(whoLabel(w))} <b>${moneyR(total(list.filter((x) => whoOf(x) === w)))}</b></span>`).join('')}</div>` : ''}
@@ -2828,6 +2934,8 @@ function finishImport() {
 // ---------- Themes ----------
 const STYLES = [
   { id: 'pop', name: 'Pop', note: 'Bold outlines, chunky type' },
+  { id: 'slip', name: 'Slip', note: 'Paying-in slip, biro and stamps' },
+  { id: 'market', name: 'Market', note: 'Chalkboard and price stickers' },
   { id: 'fiver', name: 'Fresh', note: 'Clean and green' },
   { id: 'receipt', name: 'Receipt', note: 'Monospace on till-roll paper' },
   { id: 'calm', name: 'Calm', note: 'Quiet, like phone settings' },
