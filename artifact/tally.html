@@ -37,12 +37,12 @@
 }
 /* Pop: chunky type, thick outlines and hard offset shadows */
 [data-style="pop"] {
-  --bg: #eef2ff; --surface: #ffffff; --surface-2: #eef1fb; --ink: #121212; --ink-2: #4a4f5c; --line: #cfd5e6;
+  --bg: #e3ecdf; --surface: #fbfdf8; --surface-2: #e4ece0; --ink: #141a14; --ink-2: #4d5a4f; --line: #bfccbb;
   --accent: #ff7a1a; --accent-ink: #121212; --accent-soft: #ffe3cc; --in: #15803d; --warn: #9a5b00; --over: #c81e1e;
   --p1: #2f62d9; --p2: #d63f96; --pj: #6b8e00; --save: #6a3db0; --save-2: #a37be6;
-  --f-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif; --f-body: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --f-num: var(--f-body); --f-input: var(--f-body); --fs: 15px; --big-w: 800; --big-ls: -.04em; --label-case: uppercase;
-  --r: 14px; --r-lg: 16px; --r-ctl: 12px; --r-sm: 10px; --r-xs: 8px; --r-pill: 999px; --r-sheet: 22px; --dot-r: 50%;
+  --f-display: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif; --f-body: "Schibsted Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --f-num: var(--f-body); --f-input: var(--f-body); --fs: 15px; --big-w: 900; --big-ls: -.045em; --label-case: none;
+  --r: 12px; --r-lg: 14px; --r-ctl: 10px; --r-sm: 8px; --r-xs: 6px; --r-pill: 9px; --r-sheet: 18px; --dot-r: 3px;
   --hard: 3px 3px 0 var(--ink);
   --shadow: none; --seg-shadow: none; --card-bg: var(--surface); --card-border: 2px solid var(--ink); --input-bg: var(--surface);
   --ctl-border: 1.5px solid var(--ink); --ctl-border-strong: 2px solid var(--ink); --div-border: 1.5px solid var(--line);
@@ -89,7 +89,7 @@
     --accent: #ecebe5; --accent-ink: #121211; --accent-soft: #2a2a27; --in: #6fd08a; --save: #b597f2; --save-2: #7c5cc4; --warn: #e6b04f; --over: #ff7b6e; --shadow: none; color-scheme: dark;
   }
   :root:not([data-theme="light"])[data-style="pop"], :root:not([data-theme="light"]) [data-style="pop"] {
-    --bg: #14151b; --surface: #1f2029; --surface-2: #2a2c37; --ink: #f4f4f6; --ink-2: #a9adbb; --line: #3a3d4b;
+    --bg: #111711; --surface: #1a221b; --surface-2: #243026; --ink: #eef3ec; --ink-2: #a2afa3; --line: #34423a;
     --accent: #ff8f3d; --accent-ink: #121212; --accent-soft: #3d2a1a; --in: #6fd08a; --warn: #f0b04f; --over: #ff6b6b;
     --p1: #5b8cf0; --p2: #d9599f; --pj: #7d9b1e; --save: #b597f2; --save-2: #7c5cc4; --cat-l: 64%; --cat-s: 50%;
     --hard: 3px 3px 0 #000; --shadow: none; --btn-shadow: 3px 3px 0 #000; --fab-shadow: 4px 4px 0 #000; color-scheme: dark;
@@ -111,7 +111,7 @@
   --accent: #ecebe5; --accent-ink: #121211; --accent-soft: #2a2a27; --in: #6fd08a; --save: #b597f2; --save-2: #7c5cc4; --warn: #e6b04f; --over: #ff7b6e; --shadow: none; color-scheme: dark;
 }
 :root[data-theme="dark"][data-style="pop"], :root[data-theme="dark"] [data-style="pop"] {
-    --bg: #14151b; --surface: #1f2029; --surface-2: #2a2c37; --ink: #f4f4f6; --ink-2: #a9adbb; --line: #3a3d4b;
+    --bg: #111711; --surface: #1a221b; --surface-2: #243026; --ink: #eef3ec; --ink-2: #a2afa3; --line: #34423a;
     --accent: #ff8f3d; --accent-ink: #121212; --accent-soft: #3d2a1a; --in: #6fd08a; --warn: #f0b04f; --over: #ff6b6b;
     --p1: #5b8cf0; --p2: #d9599f; --pj: #7d9b1e; --save: #b597f2; --save-2: #7c5cc4; --cat-l: 64%; --cat-s: 50%;
     --hard: 3px 3px 0 #000; --shadow: none; --btn-shadow: 3px 3px 0 #000; --fab-shadow: 4px 4px 0 #000; color-scheme: dark;
@@ -730,6 +730,24 @@ button { cursor: pointer; }
 [data-style="market"] .ptile b { font-size: 19px; font-stretch: 100%; }
 [data-style="slip"] .big, [data-style="slip"] .ptile b, [data-style="slip"] .month-row b, [data-style="slip"] .lines b, [data-style="slip"] .sub b,
 [data-style="slip"] .legend b, [data-style="slip"] .hero .sub, [data-style="slip"] .month-row, [data-style="slip"] .sp-big { font-variant-numeric: proportional-nums; }
+
+/* Pop, less template: newspaper grotesque, small-caps labels, rubber stamps, tick boxes, £41·12 */
+[data-style="pop"] .dp::before { content: "·"; }
+[data-style="pop"] .eyebrow { text-transform: none; font-variant-caps: all-small-caps; letter-spacing: .06em; font-size: 15px; font-weight: 800; }
+[data-style="pop"] .brand { font-weight: 900; letter-spacing: -.035em; }
+[data-style="pop"] .sec-h h2 { font-weight: 900; letter-spacing: -.03em; }
+[data-style="pop"] .big, [data-style="pop"] .ptile b, [data-style="pop"] .month-row, [data-style="pop"] .lines b, [data-style="pop"] .sub b, [data-style="pop"] .legend b { font-variant-numeric: proportional-nums; }
+[data-style="pop"] .status, [data-style="pop"] .imp-flag, [data-style="pop"] .tag {
+  display: inline-block; border: 1.5px solid currentColor; border-radius: 3px; padding: 0 5px; font-weight: 800; font-size: 10.5px;
+  letter-spacing: .09em; text-transform: uppercase; transform: rotate(-2.5deg); background: transparent; line-height: 1.6; }
+[data-style="pop"] .status.paid { color: var(--over); }
+[data-style="pop"] .tag { color: var(--ink-2); }
+[data-style="pop"] .who-b { justify-content: flex-start; padding-left: 12px; }
+[data-style="pop"] .who-b::before { width: 16px; height: 16px; border-radius: 4px; background: transparent; border: 2px solid var(--who-c); display: grid; place-items: center; font-size: 12px; font-weight: 900; color: #fff; }
+[data-style="pop"] .who-b[aria-checked="true"]::before { content: "✓"; background: var(--who-c); width: 16px; height: 16px; }
+[data-style="pop"] .qa-input:focus { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
+/* Schibsted's column digits widen "." and "," too, so Pop uses normal-width digits everywhere */
+[data-style="pop"] body, [data-style="pop"] body * { font-variant-numeric: proportional-nums !important; }
 
 </style>
 <div class="app" id="app">
