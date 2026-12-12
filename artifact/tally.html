@@ -749,6 +749,47 @@ button { cursor: pointer; }
 /* Schibsted's column digits widen "." and "," too, so Pop uses normal-width digits everywhere */
 [data-style="pop"] body, [data-style="pop"] body * { font-variant-numeric: proportional-nums !important; }
 
+/* ---------- Refined Home and lists (all styles) ---------- */
+.cico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-2); }
+.catname .cico, .catgrid .cico, .seg .cico, .scat .cico { width: 17px; height: 17px; }
+.tx { grid-template-columns: 38px minmax(0, 1fr) auto; }
+.tx-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--surface-2); }
+.tx-ico .cico { width: 20px; height: 20px; color: var(--ink); }
+.month { gap: 8px; }
+.month-top { align-items: center; }
+.month .big { font-size: 46px; }
+.month-sub { margin: -2px 0 2px; font-size: 15px; color: var(--ink-2); }
+.month-sub b { color: var(--ink); }
+.month-note { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.month-note .budnote { color: inherit; }
+.state { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--in) 16%, var(--surface)); color: var(--in); white-space: nowrap; }
+.state.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+.state.over { background: color-mix(in srgb, var(--over) 14%, var(--surface)); color: var(--over); }
+.big.neg { color: var(--over); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 10px; border-top: var(--div-border); }
+.stats div { display: grid; gap: 1px; }
+.stats span { font-size: 12px; color: var(--ink-2); }
+.stats b { font-size: 16px; font-weight: 800; }
+.list li.just { animation: drop-in .55s cubic-bezier(.2, .9, .3, 1.2); }
+.list li.just .tx { background: color-mix(in srgb, var(--accent) 14%, transparent); transition: background 1.2s ease 0.4s; }
+@keyframes drop-in { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Pop, calmer: the outline and hard shadow only on what you touch or what matters most */
+[data-style="pop"] { --card-border: 0 solid transparent; }
+[data-style="pop"] .card, [data-style="pop"] .list { border: 0; box-shadow: none; }
+[data-style="pop"] .qa, [data-style="pop"] .card.month, [data-style="pop"] .card.hero { border: 2px solid var(--ink); box-shadow: var(--hard); }
+[data-style="pop"] .list li + li { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+[data-style="pop"] .month .ptile { border: 1.5px solid var(--ink); box-shadow: none; }
+[data-style="pop"] .tx-ico { background: var(--bg); border-radius: 10px; }
+[data-style="pop"] .catrow .bar > i { background: var(--ink); }
+[data-style="pop"] .catrow.over .bar > i { background: var(--over); }
+[data-style="pop"] .bar { border-width: 1.5px; }
+[data-style="pop"] .notice, [data-style="pop"] .recap.fresh { border: 0; }
+[data-style="pop"] .sec-h h2 { font-size: 19px; }
+@media (prefers-reduced-motion: reduce) { .list li.just { animation: none; } }
+[data-style="pop"] .month .ptile { border: 0; }
+[data-style="pop"] .month .ptiles { margin-top: 2px; }
+
 </style>
 <div class="app" id="app">
   <header class="top">
@@ -1543,7 +1584,8 @@ const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&':
 const GBP = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
 const GBP0 = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP', minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const money = (p) => GBP.format((p || 0) / 100);
-const moneyR = (p) => (Math.abs(p) % 100 === 0 || Math.abs(p) >= 100000 ? GBP0.format(Math.round(p / 100)) : GBP.format(p / 100));
+// Summaries round to the pound from £10 up (£511, not £511.09); individual entries keep their pence via money().
+const moneyR = (p) => (Math.abs(p) % 100 === 0 || Math.abs(p) >= 1000 ? GBP0.format(Math.round(p / 100)) : GBP.format(p / 100));
 const iso = TP.iso;
 const todayISO = () => iso(new Date());
 const fromISO = (s) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d, 12); };
@@ -1551,7 +1593,30 @@ const addDays = (s, n) => { const d = fromISO(s); d.setDate(d.getDate() + n); re
 const monthOf = (s) => s.slice(0, 7);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const catStyle = (id) => `style="--h:${(CAT[id] || CAT.other).hue}"`;
-const dot = (id) => `<i class="dot${id === 'other' ? ' other' : ''}" ${catStyle(id)} aria-hidden="true"></i>`;
+// Category line icons, drawn for this app on a 24px grid
+const CAT_ICONS = {
+  groceries: '<path d="M4 9h16l-1.6 10.2a1 1 0 0 1-1 .8H6.6a1 1 0 0 1-1-.8zM8.5 9 11 4.5M15.5 9 13 4.5M9.5 13v3.5M14.5 13v3.5"/>',
+  eating: '<path d="M7 3v7a2 2 0 0 0 2-2V3M7 10a2 2 0 0 1-2-2V3M7 10v11M17 21V3c-2.2 1-3.4 3.8-3.4 7.2V12H17"/>',
+  transport: '<path d="M4 15.5 5.8 9a2 2 0 0 1 2-1.5h8.4a2 2 0 0 1 2 1.5l1.8 6.5v3h-16zM4 15.5h16M7 18.5v2M17 18.5v2"/><circle cx="7.6" cy="15.5" r=".2"/><circle cx="16.4" cy="15.5" r=".2"/>',
+  bills: '<path d="M6 3h12v18l-2.4-1.6L13.2 21 12 20l-1.2 1-2.4-1.6L6 21zM9 8h6M9 11.5h6M9 15h3.5"/>',
+  home: '<path d="M4 11 12 4l8 7v8.5a.5.5 0 0 1-.5.5H14v-5.5h-4V20H4.5a.5.5 0 0 1-.5-.5z"/>',
+  shopping: '<path d="M5.5 8h13l-1 12.2a1 1 0 0 1-1 .8h-9a1 1 0 0 1-1-.8zM9 10V7a3 3 0 0 1 6 0v3"/>',
+  fun: '<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4zM14.5 7v2M14.5 11v2M14.5 15v2"/>',
+  subs: '<path d="M17 3l3 3-3 3M20 6H8.5A4.5 4.5 0 0 0 4 10.5V11M7 21l-3-3 3-3M4 18h11.5a4.5 4.5 0 0 0 4.5-4.5V13"/>',
+  health: '<path d="M12 20.5s-7.5-4.6-7.5-10.3A4.2 4.2 0 0 1 12 7.6a4.2 4.2 0 0 1 7.5 2.6c0 5.7-7.5 10.3-7.5 10.3z"/>',
+  personal: '<circle cx="6.5" cy="6.5" r="2.6"/><circle cx="6.5" cy="17.5" r="2.6"/><path d="M8.6 8.2 20 18M8.6 15.8 20 6"/>',
+  travel: '<path d="M21 3.5 3 10.8l7 2.6 2.7 7.1zM10 13.4l4.3-4.3"/>',
+  gifts: '<path d="M4.5 11h15v9h-15zM3.5 7.5h17V11h-17zM12 7.5V20M12 7.5C11 4 7 4 7.5 6.2 8 7.5 12 7.5 12 7.5zM12 7.5c1-3.5 5-3.5 4.5-1.3-.5 1.3-4.5 1.3-4.5 1.3z"/>',
+  kids: '<path d="M12 3.5a5 5 0 0 1 5 5c0 4.3-5 7.5-5 7.5s-5-3.2-5-7.5a5 5 0 0 1 5-5zM12 16c-.8 1.6.8 2.4 0 4.5"/>',
+  pets: '<circle cx="6.5" cy="10" r="1.7"/><circle cx="10" cy="6" r="1.7"/><circle cx="14.5" cy="6" r="1.7"/><circle cx="18" cy="10" r="1.7"/><path d="M8 17.2C8 14.3 10 12 12.2 12s4.2 2.3 4.2 5.2c0 2-2 2.8-4.2 2.1-2.2.7-4.2-.1-4.2-2.1z"/>',
+  other: '<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+  savings: '<path d="M8 3.5h8M9 3.5v2.3C6.8 7 5.5 9 5.5 11.5V19a1.5 1.5 0 0 0 1.5 1.5h10a1.5 1.5 0 0 0 1.5-1.5v-7.5c0-2.5-1.3-4.5-3.5-5.7V3.5M9.5 13.5h5"/>',
+  invest: '<path d="M4 18.5l5.5-6.5 4 3.2L20 7.5M15 7.5h5v5"/>',
+  income: '<path d="M12 3.5v11M7.5 10l4.5 4.5 4.5-4.5M4 19.5h16"/>',
+};
+const catIcon = (id, cls) => `<svg class="${cls || 'cico'}" viewBox="0 0 24 24" aria-hidden="true" ${catStyle(id)}>${CAT_ICONS[id] || CAT_ICONS.other}</svg>`;
+// Categories are shown by icon; their colours are kept for charts only
+const dot = (id) => catIcon(id);
 
 function dateLabel(s, long) {
   const t = todayISO();
@@ -1714,6 +1779,8 @@ function addTxn(fields, opts) {
   if (!isPair()) t.who = null;
   else if (!t.who) t.who = S.defaultWho;
   S.txns.push(t);
+  ui.justAdded = t.id; // the new row drops into the list with a highlight
+  clearTimeout(ui.justTimer); ui.justTimer = setTimeout(() => { ui.justAdded = null; }, 1500);
   save();
   refresh();
   toast(`${t.type === 'in' ? 'Added +' : t.type === 'save' ? (t.cat === 'invest' ? 'Invested ' : 'Saved ') : 'Logged '}${money(t.amt)} · ${t.desc}`, () => {
@@ -2033,7 +2100,7 @@ function txRow(t, showDate) {
   const meta = [CAT[t.cat] ? CAT[t.cat].name : 'Other'];
   if (showDate) meta.unshift(dateLabel(t.date));
   if (isPair() && t.who) meta.push(whoLabel(t.who));
-  return `<li><button type="button" class="tx" data-tx="${t.id}">${dot(t.cat)}
+  return `<li${ui.justAdded === t.id ? ' class="just"' : ''}><button type="button" class="tx" data-tx="${t.id}"><span class="tx-ico">${catIcon(t.cat, 'cico')}</span>
     <span class="tx-main"><b>${esc(t.desc)}${t.example ? '<span class="tag">example</span>' : ''}</b><small>${esc(meta.join(' · '))}</small></span>
     <span class="tx-amt${t.type === 'in' ? ' in' : t.type === 'save' ? ' save' : ''}">${t.type === 'in' ? '+' : ''}${money(t.amt)}${t.type === 'save' ? `<small>${saveWord(t.cat)}</small>` : ''}</span></button></li>`;
 }
@@ -2070,17 +2137,21 @@ function monthCard(ym, opts) {
   const pct = budget ? Math.min(100, (spentB / budget) * 100) : 0;
   const pace = isCur ? ((now.getDate() - 0.5) / dim) * 100 : 100;
   const state = !budget ? '' : spentB > budget ? 'over' : pct > pace + 8 ? 'warn' : '';
-  const [pounds, pence] = money(s.out).split('.');
-  const net = s.in - s.out - s.save;
+  const perDay = isCur && left > 0 ? Math.floor(left / daysLeft / 100) * 100 : 0;
+  const status = !budget ? null : spentB > budget ? ['over', isCur ? 'Over' : 'Over budget'] : !isCur ? ['ok', 'Under budget'] : state === 'warn' ? ['warn', 'Getting tight'] : ['ok', 'On track'];
+  const lead = budget ? (left >= 0 ? left : 0) : s.out;
+  const stat = (label, val, cls) => `<div><span>${label}</span><b class="${cls || ''}">${val}</b></div>`;
   return `<div class="card month">
-    <div class="month-top"><span class="eyebrow">${esc(monthName(ym))} spending</span><span class="muted" style="font-size:13px">${isCur ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : esc(monthName(ym, true))}</span></div>
-    <div class="big">${esc(pounds)}<small><i class="dp"></i>${esc(pence)}</small></div>
-    ${!budget && isCur ? '<a class="link setbud" href="#budget">Set a monthly budget →</a>' : ''}
-    ${budget ? `<div class="bar ${state}" role="img" aria-label="${Math.round(pct)}% of monthly budget used"><i style="width:${pct.toFixed(1)}%"></i>${isCur ? `<span class="pace" style="left:${pace.toFixed(1)}%"></span>` : ''}</div>
-    <div class="month-row"><span>${left >= 0 ? `<b>${moneyR(left)}</b> left of ${moneyR(budget)}` : `<b class="neg">${moneyR(-left)}</b> over ${moneyR(budget)}`}${partial ? ` <a class="muted budnote" href="#budget">in budgeted categories</a>` : ' budget'}</span>
-      ${isCur && left > 0 ? `<span class="muted">about <b>${moneyR(Math.floor(left / daysLeft / 100) * 100)}</b> a day</span>` : ''}</div>` : ''}
-    <div class="month-foot">${s.in ? `<span>In <b class="pos">${moneyR(s.in)}</b></span>` : ''}${s.save ? `<span>Saved &amp; invested <b class="sv">${moneyR(s.save)}</b></span>` : ''}${s.in ? `<span>Left over <b class="${net >= 0 ? 'pos' : 'neg'}">${net >= 0 ? '' : '−'}${moneyR(Math.abs(net))}</b></span>` : ''}
-      ${isPair() && !opts.tiles ? S.people.concat('shared').map((w) => `<span>${esc(whoLabel(w))} <b>${moneyR(s.byWho[w] || 0)}</b></span>`).join('') : ''}</div>
+    <div class="month-top"><span class="eyebrow">${budget ? (isCur ? 'Left to spend' : 'Left at the end') : 'Spent'} · ${esc(monthName(ym))}</span>
+      ${status ? `<span class="state ${status[0]}">${status[1]}</span>` : `<span class="muted" style="font-size:13px">${isCur ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}</span>`}</div>
+    <div class="big${budget && left < 0 ? ' neg' : ''}">${esc(budget && left < 0 ? '−' + moneyR(-left) : GBP0.format(Math.round(lead / 100)))}</div>
+    ${!budget ? (isCur ? '<a class="link setbud" href="#budget">Set a monthly budget →</a>' : '') : `<p class="month-sub">${
+      left < 0 ? `Over your ${moneyR(budget)} budget${isCur ? `, ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go` : ''}`
+        : isCur ? `About <b>${moneyR(perDay)} a day</b> for the next ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : `Spent ${moneyR(spentB)} of ${moneyR(budget)}`}</p>
+    <div class="bar ${state}" role="img" aria-label="${Math.round(pct)}% of monthly budget used"><i style="width:${pct.toFixed(1)}%"></i>${isCur ? `<span class="pace" style="left:${pace.toFixed(1)}%" title="Where you'd be at an even pace"></span>` : ''}</div>
+    <p class="month-note">${moneyR(spentB)} of ${moneyR(budget)} ${partial ? '<a class="budnote" href="#budget">in budgeted categories</a>' : 'budget'}</p>`}
+    <div class="stats">${stat('Spent', moneyR(s.out))}${budget && isCur ? stat('Days left', String(daysLeft)) : ''}${s.in ? stat('In', moneyR(s.in), 'pos') : ''}${s.save ? stat('Saved', moneyR(s.save), 'sv') : ''}
+      ${isPair() && !opts.tiles ? S.people.concat('shared').map((w) => stat(esc(whoLabel(w)), moneyR(s.byWho[w] || 0))).join('') : ''}</div>
     ${opts.tiles && isPair() ? `<div class="ptiles">${S.people.concat('shared').map((w) => personTile(ym, w)).join('')}</div>` : ''}
   </div>`;
 }

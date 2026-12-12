@@ -83,6 +83,8 @@ function addTxn(fields, opts) {
   if (!isPair()) t.who = null;
   else if (!t.who) t.who = S.defaultWho;
   S.txns.push(t);
+  ui.justAdded = t.id; // the new row drops into the list with a highlight
+  clearTimeout(ui.justTimer); ui.justTimer = setTimeout(() => { ui.justAdded = null; }, 1500);
   save();
   refresh();
   toast(`${t.type === 'in' ? 'Added +' : t.type === 'save' ? (t.cat === 'invest' ? 'Invested ' : 'Saved ') : 'Logged '}${money(t.amt)} · ${t.desc}`, () => {

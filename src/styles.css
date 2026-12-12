@@ -742,3 +742,44 @@ button { cursor: pointer; }
 [data-style="pop"] .qa-input:focus { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); }
 /* Schibsted's column digits widen "." and "," too, so Pop uses normal-width digits everywhere */
 [data-style="pop"] body, [data-style="pop"] body * { font-variant-numeric: proportional-nums !important; }
+
+/* ---------- Refined Home and lists (all styles) ---------- */
+.cico { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; color: var(--ink-2); }
+.catname .cico, .catgrid .cico, .seg .cico, .scat .cico { width: 17px; height: 17px; }
+.tx { grid-template-columns: 38px minmax(0, 1fr) auto; }
+.tx-ico { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 11px; background: var(--surface-2); }
+.tx-ico .cico { width: 20px; height: 20px; color: var(--ink); }
+.month { gap: 8px; }
+.month-top { align-items: center; }
+.month .big { font-size: 46px; }
+.month-sub { margin: -2px 0 2px; font-size: 15px; color: var(--ink-2); }
+.month-sub b { color: var(--ink); }
+.month-note { margin: 0; font-size: 12.5px; color: var(--ink-2); }
+.month-note .budnote { color: inherit; }
+.state { font-size: 12.5px; font-weight: 800; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, var(--in) 16%, var(--surface)); color: var(--in); white-space: nowrap; }
+.state.warn { background: color-mix(in srgb, var(--warn) 16%, var(--surface)); color: var(--warn); }
+.state.over { background: color-mix(in srgb, var(--over) 14%, var(--surface)); color: var(--over); }
+.big.neg { color: var(--over); }
+.stats { display: flex; flex-wrap: wrap; gap: 6px 22px; padding-top: 10px; border-top: var(--div-border); }
+.stats div { display: grid; gap: 1px; }
+.stats span { font-size: 12px; color: var(--ink-2); }
+.stats b { font-size: 16px; font-weight: 800; }
+.list li.just { animation: drop-in .55s cubic-bezier(.2, .9, .3, 1.2); }
+.list li.just .tx { background: color-mix(in srgb, var(--accent) 14%, transparent); transition: background 1.2s ease 0.4s; }
+@keyframes drop-in { from { transform: translateY(-14px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Pop, calmer: the outline and hard shadow only on what you touch or what matters most */
+[data-style="pop"] { --card-border: 0 solid transparent; }
+[data-style="pop"] .card, [data-style="pop"] .list { border: 0; box-shadow: none; }
+[data-style="pop"] .qa, [data-style="pop"] .card.month, [data-style="pop"] .card.hero { border: 2px solid var(--ink); box-shadow: var(--hard); }
+[data-style="pop"] .list li + li { border-top: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+[data-style="pop"] .month .ptile { border: 1.5px solid var(--ink); box-shadow: none; }
+[data-style="pop"] .tx-ico { background: var(--bg); border-radius: 10px; }
+[data-style="pop"] .catrow .bar > i { background: var(--ink); }
+[data-style="pop"] .catrow.over .bar > i { background: var(--over); }
+[data-style="pop"] .bar { border-width: 1.5px; }
+[data-style="pop"] .notice, [data-style="pop"] .recap.fresh { border: 0; }
+[data-style="pop"] .sec-h h2 { font-size: 19px; }
+@media (prefers-reduced-motion: reduce) { .list li.just { animation: none; } }
+[data-style="pop"] .month .ptile { border: 0; }
+[data-style="pop"] .month .ptiles { margin-top: 2px; }
