@@ -57,18 +57,18 @@ function monthCard(ym, opts) {
   const state = !budget ? '' : spentB > budget ? 'over' : pct > pace + 8 ? 'warn' : '';
   const perDay = isCur && left > 0 ? Math.floor(left / daysLeft / 100) * 100 : 0;
   const status = !budget ? null : spentB > budget ? ['over', isCur ? 'Over' : 'Over budget'] : !isCur ? ['ok', 'Under budget'] : state === 'warn' ? ['warn', 'Getting tight'] : ['ok', 'On track'];
-  const lead = budget ? (left >= 0 ? left : 0) : s.out;
+  const lead = s.out; // the headline is what's been spent; the budget is the line under it
   const stat = (label, val, cls) => `<div><span>${label}</span><b class="${cls || ''}">${val}</b></div>`;
   return `<div class="card month">
-    <div class="month-top"><span class="eyebrow">${budget ? (isCur ? 'Left to spend' : 'Left at the end') : 'Spent'} · ${esc(monthName(ym))}</span>
+    <div class="month-top"><span class="eyebrow">Spent · ${esc(monthName(ym))}</span>
       ${status ? `<span class="state ${status[0]}">${status[1]}</span>` : `<span class="muted" style="font-size:13px">${isCur ? `${daysLeft} day${daysLeft === 1 ? '' : 's'} left` : ''}</span>`}</div>
-    <div class="big${budget && left < 0 ? ' neg' : ''}">${esc(budget && left < 0 ? '−' + moneyR(-left) : GBP0.format(Math.round(lead / 100)))}</div>
+    <div class="big">${esc(GBP0.format(Math.round(lead / 100)))}</div>
     ${!budget ? (isCur ? '<a class="link setbud" href="#budget">Set a monthly budget →</a>' : '') : `<p class="month-sub">${
-      left < 0 ? `Over your ${moneyR(budget)} budget${isCur ? `, ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go` : ''}`
-        : isCur ? `About <b>${moneyR(perDay)} a day</b> for the next ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : `Spent ${moneyR(spentB)} of ${moneyR(budget)}`}</p>
+      left < 0 ? `<b class="neg">${moneyR(-left)} over</b> your ${moneyR(budget)} budget${isCur ? `, ${daysLeft} day${daysLeft === 1 ? '' : 's'} to go` : ''}`
+        : `<b>${moneyR(left)} left</b> of ${moneyR(budget)}${isCur ? ` · about ${moneyR(perDay)} a day for ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : ''}`}</p>
     <div class="bar ${state}" role="img" aria-label="${Math.round(pct)}% of monthly budget used"><i style="width:${pct.toFixed(1)}%"></i>${isCur ? `<span class="pace" style="left:${pace.toFixed(1)}%" title="Where you'd be at an even pace"></span>` : ''}</div>
-    <p class="month-note">${moneyR(spentB)} of ${moneyR(budget)} ${partial ? '<a class="budnote" href="#budget">in budgeted categories</a>' : 'budget'}</p>`}
-    <div class="stats">${stat('Spent', moneyR(s.out))}${budget && isCur ? stat('Days left', String(daysLeft)) : ''}${s.in ? stat('In', moneyR(s.in), 'pos') : ''}${s.save ? stat('Saved', moneyR(s.save), 'sv') : ''}
+    ${partial ? `<p class="month-note">Budgets cover ${moneyR(spentB)} of this. <a class="budnote" href="#budget">See budgets</a></p>` : ''}`}
+    <div class="stats">${s.in ? stat('In', moneyR(s.in), 'pos') : ''}${s.save ? stat('Saved', moneyR(s.save), 'sv') : ''}
       ${isPair() && !opts.tiles ? S.people.concat('shared').map((w) => stat(esc(whoLabel(w)), moneyR(s.byWho[w] || 0))).join('') : ''}</div>
     ${opts.tiles && isPair() ? `<div class="ptiles">${S.people.concat('shared').map((w) => personTile(ym, w)).join('')}</div>` : ''}
   </div>`;
