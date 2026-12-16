@@ -18,8 +18,8 @@ const pwa = `<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Budget</title>
 <meta name="description" content="Log household spending in seconds.">
-<meta name="theme-color" content="#e6edff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#14151b" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#dceaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1520" media="(prefers-color-scheme: dark)">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -44,7 +44,7 @@ ${scripts(true)}
 const manifest = {
   name: 'Budget', short_name: 'Budget', description: 'Log household spending in seconds.',
   start_url: './?source=pwa', scope: './', display: 'standalone', orientation: 'portrait',
-  background_color: '#e6edff', theme_color: '#ff5a36', lang: 'en-GB',
+  background_color: '#dceaf7', theme_color: '#ff5a36', lang: 'en-GB',
   icons: [
     { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png' },
     { src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' },
