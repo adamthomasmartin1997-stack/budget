@@ -790,6 +790,24 @@ button { cursor: pointer; }
 [data-style="pop"] .month .ptile { border: 0; }
 [data-style="pop"] .month .ptiles { margin-top: 2px; }
 .stats:not(:has(div)) { display: none; }
+/* budget rows: what's left on the right, a thin bar underneath */
+.brow { display: grid; grid-template-columns: 38px minmax(0, 1fr) auto; gap: 4px 12px; align-items: center; width: 100%; padding: 12px 14px; background: none; border: 0; text-align: left; }
+.brow .bar.thin { grid-column: 2 / -1; height: 6px; margin-top: 2px; }
+.brow-val { font-weight: 800; white-space: nowrap; }
+.brow-val.plain { font-weight: 700; }
+.brow.over .brow-val { color: var(--over); }
+.brow.nob small { color: var(--accent); font-weight: 600; }
+.bar.thin > i { background: var(--ink); }
+.bar.thin.warn > i { background: var(--warn); }
+.bar.thin.over > i { background: var(--over); }
+[data-style="pop"] .bar.thin { border-width: 0; background: color-mix(in srgb, var(--ink) 10%, transparent); }
+.quietline { margin: 0; font-size: 14px; color: var(--ink-2); }
+/* Fixed and Income day tiles match the entry icon tiles */
+[data-style="pop"] .fx-day { background: var(--bg); }
+[data-style="pop"] .fx.paid .fx-day { background: var(--bg); }
+.sbar-track { height: 10px; border-radius: 4px; background: color-mix(in srgb, var(--ink) 8%, transparent); overflow: hidden; }
+.sbar-track .sbar { height: 100%; border-radius: 0; min-width: 6px; }
+.scat .sbar i { min-width: 2px; }
 
 </style>
 <div class="app" id="app">
@@ -2230,21 +2248,28 @@ function renderBudget() {
   const s = sums(monthTx(ui.month));
   const ids = SPEND_CATS.map((c) => c.id).filter((id) => S.budgets[id] || s.byCat[id]);
   const rest = SPEND_CATS.filter((c) => !ids.includes(c.id));
-  const rows = ids.map((id) => ({ id, v: s.byCat[id] || 0, b: S.budgets[id] || 0 })).sort((a, b) => (b.b || 0) - (a.b || 0) || b.v - a.v);
+  const rows = ids.map((id) => ({ id, v: s.byCat[id] || 0, b: S.budgets[id] || 0 }));
+  // budgets that need attention first; spending with no budget listed on its own, without a bar
+  const budgeted = rows.filter((r) => r.b).sort((a, b) => b.v / b.b - a.v / a.b);
+  const unbudgeted = rows.filter((r) => !r.b).sort((a, b) => b.v - a.v);
   el.innerHTML = `<div class="stack">${monthNav()}
     ${monthCard(ui.month)}
     ${goalsSection()}
     ${rows.length ? '' : `<div class="card empty-card"><b>No budgets yet</b><span>Pick a category below and set how much you want to spend on it each month, for example Groceries £400. The month card on Home then shows what's left and how much a day you can spend.</span></div>`}
-    <section ${rows.length ? '' : 'hidden'}><div class="sec-h"><h2>By category</h2><span class="hint">Tap to set a budget</span></div>
-    <div class="card"><div class="cats">${rows.map((r) => {
-      const over = r.b && r.v > r.b;
-      const w = r.b ? Math.min(100, (r.v / r.b) * 100) : r.v ? 100 : 0;
-      return `<button type="button" class="catrow${over ? ' over' : ''}" data-budget="${r.id}" ${catStyle(r.id)}>
-        <span class="catname">${dot(r.id)}<span>${esc(CAT[r.id].name)}</span></span>
-        <span class="catval"><b class="${over ? 'neg' : ''}">${money(r.v)}</b> <span class="muted">${r.b ? `of ${moneyR(r.b)}` : 'no budget'}</span></span>
-        <span class="bar"><i style="width:${w.toFixed(1)}%"></i></span></button>`;
-    }).join('')}</div></div></section>
-    ${rest.length ? `<section><div class="sec-h"><h2>${rows.length ? 'No budget yet' : 'Set a budget'}</h2></div><div class="pills" style="flex-wrap:wrap">${rest.map((c) =>
+    ${budgeted.length ? `<section><div class="sec-h"><h2>Budgets</h2><span class="hint">Tap one to change it</span></div>
+    <ul class="list brows">${budgeted.map((r) => {
+      const over = r.v - r.b, pct = Math.min(100, (r.v / r.b) * 100);
+      return `<li><button type="button" class="brow${over > 0 ? ' over' : ''}" data-budget="${r.id}" ${catStyle(r.id)}>
+        <span class="tx-ico">${catIcon(r.id)}</span>
+        <span class="tx-main"><b>${esc(CAT[r.id].name)}</b><small>${moneyR(r.v)} of ${moneyR(r.b)}</small></span>
+        <span class="brow-val">${over > 0 ? `${moneyR(over)} over` : `${moneyR(-over)} left`}</span>
+        <span class="bar thin${over > 0 ? ' over' : pct > 85 ? ' warn' : ''}"><i style="width:${pct.toFixed(1)}%"></i></span></button></li>`;
+    }).join('')}</ul></section>` : ''}
+    ${unbudgeted.length ? `<section><div class="sec-h"><h2>Spending without a budget</h2></div>
+    <ul class="list">${unbudgeted.map((r) => `<li><button type="button" class="brow nob" data-budget="${r.id}" ${catStyle(r.id)}>
+      <span class="tx-ico">${catIcon(r.id)}</span><span class="tx-main"><b>${esc(CAT[r.id].name)}</b><small>Set a budget</small></span>
+      <span class="brow-val plain">${moneyR(r.v)}</span></button></li>`).join('')}</ul></section>` : ''}
+    ${rest.length ? `<section><div class="sec-h"><h2>${rows.length ? 'Add a budget' : 'Set a budget'}</h2></div><div class="pills" style="flex-wrap:wrap">${rest.map((c) =>
       `<button type="button" class="pill" data-budget="${c.id}">${esc(c.name)}</button>`).join('')}</div></section>` : ''}
   </div>`;
 }
@@ -2356,6 +2381,7 @@ function savingsBlock(from, to, who, periodName) {
   const y = from.slice(0, 4), t = todayISO();
   const ytd = saveRange(`${y}-01-01`, t < to ? t : to, who);
   if (!list.length && !ytd.length) return '';
+  if (!list.length) return `<p class="quietline">Nothing put away in ${esc(periodName)} yet · <b class="sv">${moneyR(total(ytd))}</b> so far in ${esc(y)}</p>`;
   const sav = total(list.filter((x) => x.cat === 'savings')), inv = total(list.filter((x) => x.cat === 'invest'));
   const pots = byKey(list, (x) => x.mkey || x.desc);
   const inc = who === 'all' ? total(inRange(from, to)) : 0;
@@ -2449,7 +2475,7 @@ function catByPerson(all) {
     ${cats.length ? `<div class="cats">${cats.map((c) => {
       const parts = S.people.concat('shared').map((w) => ({ w, v: total(all.filter((t) => t.cat === c.k && whoOf(t) === w)) })).filter((x) => x.v);
       return `<div class="scat"><div class="scat-top"><span class="catname">${dot(c.k)}<span>${esc(CAT[c.k].name)}</span></span><b class="catval">${money(c.v)}</b></div>
-        <div class="sbar" style="width:${Math.max(4, (c.v / maxC) * 100).toFixed(1)}%">${parts.map((x) => `<i class="${whoClass(x.w)}" style="flex:${x.v}"></i>`).join('')}</div>
+        <div class="sbar-track"><div class="sbar" style="width:${Math.max(2, (c.v / maxC) * 100).toFixed(1)}%">${parts.map((x) => `<i class="${whoClass(x.w)}" style="flex:${x.v}"></i>`).join('')}</div></div>
         <small>${parts.map((x) => `${esc(whoLabel(x.w))} ${money(x.v)}`).join(' · ')}</small></div>`;
     }).join('')}</div>` : `<p class="empty">Nothing spent yet.</p>`}
   </div></section>`;
@@ -2460,7 +2486,7 @@ function fixedFlex(list, label) {
   if (!fx) return '';
   return `<section><div class="sec-h"><h2>Fixed vs day-to-day</h2><a href="#fixed">Fixed costs</a></div><div class="card form">
     <div class="sbar" role="img" aria-label="Fixed ${money(fx)}, day-to-day ${money(fl)}"><i class="fixed" style="flex:${fx}"></i>${fl ? `<i class="flex" style="flex:${fl}"></i>` : ''}</div>
-    <div class="legend"><span><i class="sw fixed"></i>Fixed <b>${money(fx)}</b></span><span><i class="sw flex"></i>Day-to-day <b>${money(fl)}</b></span></div>
+    <div class="legend"><span><i class="sw fixed"></i>Fixed <b>${moneyR(fx)}</b></span><span><i class="sw flex"></i>Day-to-day <b>${moneyR(fl)}</b></span></div>
     <p class="hint">${Math.round((fx / (fx + fl)) * 100)}% of ${esc(label)} went on bills and subscriptions that repeat every month.</p></div></section>`;
 }
 
@@ -2536,7 +2562,7 @@ function renderInsights() {
     `<button type="button" class="pill" role="tab" data-who-tab="${esc(w)}" aria-pressed="${who === w}" aria-selected="${who === w}">${w === 'all' ? 'Everyone' : `<span class="sw ${whoClass(w)}" style="margin-right:6px"></span>${esc(whoLabel(w))}`}</button>`).join('')}</div>` : '';
 
   let hero = `<div class="card hero"><span class="eyebrow">${who === 'all' ? (pair ? 'Household' : esc(S.people[0])) : esc(whoLabel(who))} · spent</span>
-    <div class="big">${esc(money(tot).split('.')[0])}<small><i class="dp"></i>${esc(money(tot).split('.')[1])}</small></div>
+    <div class="big">${esc(GBP0.format(Math.round(tot / 100)))}</div>
     <div class="sub">${deltaText(tot, total(prevList), cmpLabel)}</div>`;
   if (pair && who !== 'all' && who !== 'shared') hero += `<div class="sub">${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending · with half of joint costs, <b>${money(tot + Math.round(joint / 2))}</b> all in</div>`;
   else if (pair && who === 'shared') hero += `<div class="sub">Split evenly, <b>${money(Math.round(tot / 2))}</b> each · ${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending</div>`;
@@ -2683,8 +2709,7 @@ function renderFixed() {
       <div class="big">${esc(moneyR(monthly))}<small> a month</small></div>
       ${monthly ? `<div class="bar" role="img" aria-label="${Math.round((paidAmt / monthly) * 100)}% paid"><i style="width:${((paidAmt / monthly) * 100).toFixed(1)}%"></i></div>
       <div class="month-row"><span><b>${moneyR(paidAmt)}</b> paid so far</span><span class="muted"><b>${moneyR(dueAmt)}</b> still to come</span></div>` : ''}
-      ${putAway ? `<div class="sub">Plus <b class="sv">${moneyR(putAway)}</b> a month into savings and investments.</div>` : ''}
-      ${income && monthly ? `<div class="sub">That's ${Math.round((monthly / income) * 100)}% of last month's income before day-to-day spending.</div>` : ''}
+      ${putAway || (income && monthly) ? `<div class="sub">${income && monthly ? `Bills take <b>${Math.round((monthly / income) * 100)}%</b> of last month's income.` : ''}${putAway ? ` Plus <b class="sv">${moneyR(putAway)}</b> a month put away.` : ''}</div>` : ''}
       ${isPair() && monthly ? `<div class="legend">${['shared'].concat(S.people).map((w) => `<span><i class="sw ${whoClass(w)}"></i>${esc(whoLabel(w))} <b>${moneyR(total(act.filter((f) => (f.who || 'shared') === w)))}</b></span>`).join('')}</div>` : ''}
     </div>
     <button type="button" class="btn primary" data-add-fixed>Add a fixed cost</button>
@@ -2780,7 +2805,7 @@ function renderIncome() {
 
   el.innerHTML = `<div class="stack">${monthNav()}
     <div class="card hero"><span class="eyebrow">Money in · ${esc(monthName(ym))}</span>
-      <div class="big pos">${esc(money(got).split('.')[0])}<small><i class="dp"></i>${esc(money(got).split('.')[1])}</small></div>
+      <div class="big${got ? ' pos' : ''}">${esc(GBP0.format(Math.round(got / 100)))}</div>
       ${prevSame ? `<div class="sub">${Math.abs(got - prevSame) < 100 ? 'About the same as' : `<b>${moneyR(Math.abs(got - prevSame))}</b> ${got > prevSame ? 'more' : 'less'} than`} by ${esc(isCur ? `this point in ${monthName(pm)}` : `the end of ${monthName(pm)}`)}</div>` : ''}
       ${expected.length ? `<div class="sub">Still to come: ${expected.some((f) => usualAmount(f)) ? `about <b>${moneyR(expected.reduce((a, f) => a + usualAmount(f), 0))}</b> from ` : ''}${expected.map((f) => `${esc(f.desc)}${isPair() && f.who && f.who !== 'shared' ? ` (${esc(f.who)})` : ''} on ${esc(shortDate(paydayOf(f, ym)))}`).join(', ')}</div>` : ''}
       ${isPair() && got ? `<div class="legend">${S.people.concat('shared').map((w) => `<span><i class="sw ${whoClass(w)}"></i>${esc(whoLabel(w))} <b>${moneyR(total(list.filter((x) => whoOf(x) === w)))}</b></span>`).join('')}</div>` : ''}

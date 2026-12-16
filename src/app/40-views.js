@@ -70,21 +70,28 @@ function renderBudget() {
   const s = sums(monthTx(ui.month));
   const ids = SPEND_CATS.map((c) => c.id).filter((id) => S.budgets[id] || s.byCat[id]);
   const rest = SPEND_CATS.filter((c) => !ids.includes(c.id));
-  const rows = ids.map((id) => ({ id, v: s.byCat[id] || 0, b: S.budgets[id] || 0 })).sort((a, b) => (b.b || 0) - (a.b || 0) || b.v - a.v);
+  const rows = ids.map((id) => ({ id, v: s.byCat[id] || 0, b: S.budgets[id] || 0 }));
+  // budgets that need attention first; spending with no budget listed on its own, without a bar
+  const budgeted = rows.filter((r) => r.b).sort((a, b) => b.v / b.b - a.v / a.b);
+  const unbudgeted = rows.filter((r) => !r.b).sort((a, b) => b.v - a.v);
   el.innerHTML = `<div class="stack">${monthNav()}
     ${monthCard(ui.month)}
     ${goalsSection()}
     ${rows.length ? '' : `<div class="card empty-card"><b>No budgets yet</b><span>Pick a category below and set how much you want to spend on it each month, for example Groceries £400. The month card on Home then shows what's left and how much a day you can spend.</span></div>`}
-    <section ${rows.length ? '' : 'hidden'}><div class="sec-h"><h2>By category</h2><span class="hint">Tap to set a budget</span></div>
-    <div class="card"><div class="cats">${rows.map((r) => {
-      const over = r.b && r.v > r.b;
-      const w = r.b ? Math.min(100, (r.v / r.b) * 100) : r.v ? 100 : 0;
-      return `<button type="button" class="catrow${over ? ' over' : ''}" data-budget="${r.id}" ${catStyle(r.id)}>
-        <span class="catname">${dot(r.id)}<span>${esc(CAT[r.id].name)}</span></span>
-        <span class="catval"><b class="${over ? 'neg' : ''}">${money(r.v)}</b> <span class="muted">${r.b ? `of ${moneyR(r.b)}` : 'no budget'}</span></span>
-        <span class="bar"><i style="width:${w.toFixed(1)}%"></i></span></button>`;
-    }).join('')}</div></div></section>
-    ${rest.length ? `<section><div class="sec-h"><h2>${rows.length ? 'No budget yet' : 'Set a budget'}</h2></div><div class="pills" style="flex-wrap:wrap">${rest.map((c) =>
+    ${budgeted.length ? `<section><div class="sec-h"><h2>Budgets</h2><span class="hint">Tap one to change it</span></div>
+    <ul class="list brows">${budgeted.map((r) => {
+      const over = r.v - r.b, pct = Math.min(100, (r.v / r.b) * 100);
+      return `<li><button type="button" class="brow${over > 0 ? ' over' : ''}" data-budget="${r.id}" ${catStyle(r.id)}>
+        <span class="tx-ico">${catIcon(r.id)}</span>
+        <span class="tx-main"><b>${esc(CAT[r.id].name)}</b><small>${moneyR(r.v)} of ${moneyR(r.b)}</small></span>
+        <span class="brow-val">${over > 0 ? `${moneyR(over)} over` : `${moneyR(-over)} left`}</span>
+        <span class="bar thin${over > 0 ? ' over' : pct > 85 ? ' warn' : ''}"><i style="width:${pct.toFixed(1)}%"></i></span></button></li>`;
+    }).join('')}</ul></section>` : ''}
+    ${unbudgeted.length ? `<section><div class="sec-h"><h2>Spending without a budget</h2></div>
+    <ul class="list">${unbudgeted.map((r) => `<li><button type="button" class="brow nob" data-budget="${r.id}" ${catStyle(r.id)}>
+      <span class="tx-ico">${catIcon(r.id)}</span><span class="tx-main"><b>${esc(CAT[r.id].name)}</b><small>Set a budget</small></span>
+      <span class="brow-val plain">${moneyR(r.v)}</span></button></li>`).join('')}</ul></section>` : ''}
+    ${rest.length ? `<section><div class="sec-h"><h2>${rows.length ? 'Add a budget' : 'Set a budget'}</h2></div><div class="pills" style="flex-wrap:wrap">${rest.map((c) =>
       `<button type="button" class="pill" data-budget="${c.id}">${esc(c.name)}</button>`).join('')}</div></section>` : ''}
   </div>`;
 }

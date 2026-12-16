@@ -64,8 +64,7 @@ function renderFixed() {
       <div class="big">${esc(moneyR(monthly))}<small> a month</small></div>
       ${monthly ? `<div class="bar" role="img" aria-label="${Math.round((paidAmt / monthly) * 100)}% paid"><i style="width:${((paidAmt / monthly) * 100).toFixed(1)}%"></i></div>
       <div class="month-row"><span><b>${moneyR(paidAmt)}</b> paid so far</span><span class="muted"><b>${moneyR(dueAmt)}</b> still to come</span></div>` : ''}
-      ${putAway ? `<div class="sub">Plus <b class="sv">${moneyR(putAway)}</b> a month into savings and investments.</div>` : ''}
-      ${income && monthly ? `<div class="sub">That's ${Math.round((monthly / income) * 100)}% of last month's income before day-to-day spending.</div>` : ''}
+      ${putAway || (income && monthly) ? `<div class="sub">${income && monthly ? `Bills take <b>${Math.round((monthly / income) * 100)}%</b> of last month's income.` : ''}${putAway ? ` Plus <b class="sv">${moneyR(putAway)}</b> a month put away.` : ''}</div>` : ''}
       ${isPair() && monthly ? `<div class="legend">${['shared'].concat(S.people).map((w) => `<span><i class="sw ${whoClass(w)}"></i>${esc(whoLabel(w))} <b>${moneyR(total(act.filter((f) => (f.who || 'shared') === w)))}</b></span>`).join('')}</div>` : ''}
     </div>
     <button type="button" class="btn primary" data-add-fixed>Add a fixed cost</button>

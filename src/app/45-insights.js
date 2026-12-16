@@ -20,6 +20,7 @@ function savingsBlock(from, to, who, periodName) {
   const y = from.slice(0, 4), t = todayISO();
   const ytd = saveRange(`${y}-01-01`, t < to ? t : to, who);
   if (!list.length && !ytd.length) return '';
+  if (!list.length) return `<p class="quietline">Nothing put away in ${esc(periodName)} yet · <b class="sv">${moneyR(total(ytd))}</b> so far in ${esc(y)}</p>`;
   const sav = total(list.filter((x) => x.cat === 'savings')), inv = total(list.filter((x) => x.cat === 'invest'));
   const pots = byKey(list, (x) => x.mkey || x.desc);
   const inc = who === 'all' ? total(inRange(from, to)) : 0;
@@ -113,7 +114,7 @@ function catByPerson(all) {
     ${cats.length ? `<div class="cats">${cats.map((c) => {
       const parts = S.people.concat('shared').map((w) => ({ w, v: total(all.filter((t) => t.cat === c.k && whoOf(t) === w)) })).filter((x) => x.v);
       return `<div class="scat"><div class="scat-top"><span class="catname">${dot(c.k)}<span>${esc(CAT[c.k].name)}</span></span><b class="catval">${money(c.v)}</b></div>
-        <div class="sbar" style="width:${Math.max(4, (c.v / maxC) * 100).toFixed(1)}%">${parts.map((x) => `<i class="${whoClass(x.w)}" style="flex:${x.v}"></i>`).join('')}</div>
+        <div class="sbar-track"><div class="sbar" style="width:${Math.max(2, (c.v / maxC) * 100).toFixed(1)}%">${parts.map((x) => `<i class="${whoClass(x.w)}" style="flex:${x.v}"></i>`).join('')}</div></div>
         <small>${parts.map((x) => `${esc(whoLabel(x.w))} ${money(x.v)}`).join(' · ')}</small></div>`;
     }).join('')}</div>` : `<p class="empty">Nothing spent yet.</p>`}
   </div></section>`;
@@ -124,7 +125,7 @@ function fixedFlex(list, label) {
   if (!fx) return '';
   return `<section><div class="sec-h"><h2>Fixed vs day-to-day</h2><a href="#fixed">Fixed costs</a></div><div class="card form">
     <div class="sbar" role="img" aria-label="Fixed ${money(fx)}, day-to-day ${money(fl)}"><i class="fixed" style="flex:${fx}"></i>${fl ? `<i class="flex" style="flex:${fl}"></i>` : ''}</div>
-    <div class="legend"><span><i class="sw fixed"></i>Fixed <b>${money(fx)}</b></span><span><i class="sw flex"></i>Day-to-day <b>${money(fl)}</b></span></div>
+    <div class="legend"><span><i class="sw fixed"></i>Fixed <b>${moneyR(fx)}</b></span><span><i class="sw flex"></i>Day-to-day <b>${moneyR(fl)}</b></span></div>
     <p class="hint">${Math.round((fx / (fx + fl)) * 100)}% of ${esc(label)} went on bills and subscriptions that repeat every month.</p></div></section>`;
 }
 
@@ -200,7 +201,7 @@ function renderInsights() {
     `<button type="button" class="pill" role="tab" data-who-tab="${esc(w)}" aria-pressed="${who === w}" aria-selected="${who === w}">${w === 'all' ? 'Everyone' : `<span class="sw ${whoClass(w)}" style="margin-right:6px"></span>${esc(whoLabel(w))}`}</button>`).join('')}</div>` : '';
 
   let hero = `<div class="card hero"><span class="eyebrow">${who === 'all' ? (pair ? 'Household' : esc(S.people[0])) : esc(whoLabel(who))} · spent</span>
-    <div class="big">${esc(money(tot).split('.')[0])}<small><i class="dp"></i>${esc(money(tot).split('.')[1])}</small></div>
+    <div class="big">${esc(GBP0.format(Math.round(tot / 100)))}</div>
     <div class="sub">${deltaText(tot, total(prevList), cmpLabel)}</div>`;
   if (pair && who !== 'all' && who !== 'shared') hero += `<div class="sub">${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending · with half of joint costs, <b>${money(tot + Math.round(joint / 2))}</b> all in</div>`;
   else if (pair && who === 'shared') hero += `<div class="sub">Split evenly, <b>${money(Math.round(tot / 2))}</b> each · ${allTot ? Math.round((tot / allTot) * 100) : 0}% of household spending</div>`;
