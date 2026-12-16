@@ -1,7 +1,8 @@
 // ---------- Routing ----------
-const VIEWS = { home: renderHome, activity: renderActivity, insights: renderInsights, fixed: renderFixed, income: renderIncome, budget: renderBudget, prefs: renderPrefs };
+const VIEWS = { dashboard: renderDashboard, home: renderHome, activity: renderActivity, insights: renderInsights, fixed: renderFixed, income: renderIncome, budget: renderBudget, prefs: renderPrefs };
 function renderView() {
   VIEWS[ui.tab]();
+  document.body.classList.toggle('dash-on', ui.tab === 'dashboard');
   document.querySelectorAll('[data-view]').forEach((v) => { v.hidden = v.dataset.view !== ui.tab; });
   for (const [sel, tab] of [['.hdr-prefs', 'prefs'], ['.hdr-activity', 'activity']]) { const g = $(sel); if (ui.tab === tab) g.setAttribute('aria-current', 'page'); else g.removeAttribute('aria-current'); }
   const ins = document.querySelector('[data-tab="insights"]');
@@ -17,7 +18,8 @@ function route() {
   if (ui.qaOpen) closeQuickSheet();
   if (!sheetEl.hidden) closeSheet();
   const wantAdd = h === 'add' || /[?&]add\b/.test(location.search);
-  const tab = VIEWS[h] ? h : 'home';
+  // on a laptop-sized screen the app opens on the dashboard; phones open on Home
+  const tab = VIEWS[h] ? h : window.innerWidth >= 1000 ? 'dashboard' : 'home';
   if (tab !== ui.tab) {
     const pair = [ui.tab, tab].sort().join('>');
     const keep = ui.keep || ['activity>insights', 'budget>insights'].includes(pair);
